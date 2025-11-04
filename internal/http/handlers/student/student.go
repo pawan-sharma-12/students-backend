@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"strconv"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/pawan-sharma-12/students-api/internal/storage"
@@ -43,4 +44,23 @@ func New (storage storage.Storage)  http.HandlerFunc{
 
 }
 
+}
+func GetById(storage storage.Storage) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request){
+		id := r.PathValue("id")
+		slog.Info("Finding  student by ID...", slog.String("id", id))
+		studentId, err := strconv.ParseInt(id, 10, 64)
+		if err != nil {
+			slog.Error("Invalid student ID", slog.String("id", id), slog.String("error", err.Error()))
+			response.WriteJson(w, http.StatusBadRequest, response.GeneralError(fmt.Errorf("invalid student id: %v", err.Error())))
+			return
+		}
+		student, err := storage.GetStudentById(studentId)
+		if err != nil {
+			slog.Error("Student not found", slog.Int64("id", studentId), slog.String("error", err.Error()))
+			response.WriteJson(w, http.StatusInternalServerError, response.GeneralError(fmt.Errorf("student not found: %v", err.Error())))
+			return
+		}
+		response.WriteJson(w, http.StatusOK, student)
+	}
 }

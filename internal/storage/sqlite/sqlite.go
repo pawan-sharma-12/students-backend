@@ -2,9 +2,11 @@ package sqlite
 
 import (
 	"database/sql"
+	"fmt"
 
-	"github.com/pawan-sharma-12/students-api/internal/config"
 	_ "github.com/mattn/go-sqlite3"
+	"github.com/pawan-sharma-12/students-api/internal/config"
+	"github.com/pawan-sharma-12/students-api/internal/types"
 )
 
 type Sqlite struct {
@@ -47,4 +49,21 @@ func (s *Sqlite) CreateStudent (name, email string, age int16) (int64, error) {
 		return 0, err
 	}
 	return lastId, nil
+}
+func  (s *Sqlite) GetStudentById(id int64) (types.Student, error) {
+	stmt, err := s.Db.Prepare("SELECT id, name, email, age FROM students WHERE id = ? LIMIT 1")
+	var student types.Student
+	if err != nil {
+		return types.Student{}, err
+	}
+	defer stmt.Close()
+	err  = stmt.QueryRow(id).Scan(&student.Id, &student.Name, &student.Email, &student.Age)
+	if err != nil {
+		if err = sql.ErrNoRows; err != nil {
+		return types.Student{}, fmt.Errorf("student with id %d not found", id)
+		}
+		return types.Student{},fmt.Errorf("failed to get student by id: %v", err)
+	}
+	
+	return student, nil
 }
