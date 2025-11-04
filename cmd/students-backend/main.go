@@ -13,6 +13,7 @@ import (
 
 	"github.com/pawan-sharma-12/students-api/internal/config"
 	"github.com/pawan-sharma-12/students-api/internal/http/handlers/student"
+	"github.com/pawan-sharma-12/students-api/internal/storage/sqlite"
 )
 
 func main(){
@@ -20,9 +21,14 @@ func main(){
 		cfg := config.MustLoad()
 		
 		//database
+		storage, err:= sqlite.New(cfg)
+		if err != nil {	
+			log.Fatal("Failed to connect to database: ", err.Error())
+		}
+		slog.Info("Connected to database successfully",slog.String("env", cfg.Env), slog.String("version", "1.0.0"))
 		//router 
 		router := http.NewServeMux()
-		router.HandleFunc("POST /api/students", student.New())
+		router.HandleFunc("POST /api/students", student.New(storage))
 		//server setup 
 		server := http.Server {
 			Addr : cfg.Http_server.Address,
