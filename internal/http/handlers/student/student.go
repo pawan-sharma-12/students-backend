@@ -64,3 +64,16 @@ func GetById(storage storage.Storage) http.HandlerFunc {
 		response.WriteJson(w, http.StatusOK, student)
 	}
 }
+
+func GetList(storage storage.Storage) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request){
+		slog.Info("Fetching list of students...")
+		students, err := storage.GetListStudents()
+		if err != nil {
+			slog.Error("Failed to fetch students list", slog.String("error", err.Error()))
+			response.WriteJson(w, http.StatusInternalServerError, response.GeneralError(fmt.Errorf("failed to fetch students list: %v", err.Error())))
+			return
+		}
+		response.WriteJson(w, http.StatusOK, students)
+	}
+}

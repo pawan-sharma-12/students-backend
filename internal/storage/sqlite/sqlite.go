@@ -67,3 +67,26 @@ func  (s *Sqlite) GetStudentById(id int64) (types.Student, error) {
 	
 	return student, nil
 }
+
+func  (s *Sqlite) GetListStudents() ([]types.Student, error) {
+	stmt, err := s.Db.Prepare("SELECT id, name, email, age FROM students")
+	var studentsList []types.Student
+	if err != nil {
+		return []types.Student{}, err
+	}
+	defer stmt.Close()
+	rows, err  := stmt.Query()
+	if err != nil {
+		return []types.Student{},fmt.Errorf("failed to get students list: %v", err)
+	}
+	defer rows.Close()
+	for rows.Next(){
+		var student types.Student
+		err := rows.Scan(&student.Id, &student.Name, &student.Email, &student.Age)
+		if err != nil {
+			return []types.Student{}, fmt.Errorf("failed to scan student row: %v", err)
+		}
+		studentsList = append(studentsList, student)
+	}
+	return studentsList, nil
+}
